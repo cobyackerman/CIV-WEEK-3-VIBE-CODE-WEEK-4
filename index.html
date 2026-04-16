@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta
+    name="description"
+    content="A static drag-and-drop game about Quetelet's Average Man, built from townspeople and concrete records."
+  />
+  <title>The Quetelet Engine: Average Town</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <a class="skip-link" href="#gameBoard">Skip to game board</a>
+
+  <main class="cabinet-shell">
+    <section id="top" class="entry-plate" aria-labelledby="introTitle">
+      <div class="title-plate">
+        <p class="kicker">Quetelet Engine</p>
+        <h1 id="introTitle">Average Town</h1>
+        <p class="intro-copy">
+          Move real townspeople through census instruments. The machine will print an
+          “Average Man,” then test whether that printed person exists.
+        </p>
+        <p class="historical-note">
+          Quetelet imagined the “average man” as the statistical center of a population,
+          printed from many observations rather than met in the street.
+        </p>
+      </div>
+      <div class="gate-controls">
+        <button id="startGameButton" class="lever-action" type="button">
+          <span aria-hidden="true"></span>
+          Open Gate
+        </button>
+        <p>Drag people. Drop them on instruments. Watch the composite harden.</p>
+      </div>
+    </section>
+
+    <p id="liveStatus" class="sr-only" aria-live="polite" aria-atomic="true"></p>
+
+    <section id="gameApp" class="game-app is-closed" aria-hidden="true">
+      <section id="gameBoard" class="game-board" aria-labelledby="boardTitle">
+        <header class="machine-hud">
+          <div>
+            <p class="kicker">Operator table</p>
+            <h2 id="boardTitle">Run the Census Machine</h2>
+            <p id="selectionHint" class="hint">
+              Choose a person. One drop onto one instrument records one field; 5/5 sends them to the archive.
+            </p>
+          </div>
+          <div class="hud-stats" aria-label="Game status">
+            <span id="queueCount">Waiting: 0</span>
+            <span id="archiveCount">Observed: 0</span>
+            <span
+              id="authorityLabel"
+              class="authority-pill"
+              title="Appearance of administrative authority, not proof that the measure is true."
+            >Authority: 0%</span>
+            <small class="authority-note">appearance, not proof</small>
+          </div>
+        </header>
+
+        <section class="source-board" aria-labelledby="sourceTitle">
+          <div class="source-board-head">
+            <div>
+              <p class="kicker">Record sources</p>
+              <h3 id="sourceTitle">Bureaucratic Machinery</h3>
+            </div>
+            <p>
+              The average is assembled from intake, scale, school, medical, and police ledgers.
+            </p>
+          </div>
+          <div id="sourceGrid" class="source-strip" aria-label="Record sources"></div>
+        </section>
+
+        <div class="machine-table">
+          <section class="people-dock" aria-labelledby="arrivalsTitle">
+            <div class="zone-heading">
+              <div>
+                <p class="kicker">Town gate</p>
+                <h3 id="arrivalsTitle">People Pieces</h3>
+              </div>
+              <button id="callPeopleButton" class="small-action" type="button">Call 6</button>
+            </div>
+            <div id="peopleQueue" class="people-yard" aria-live="polite"></div>
+          </section>
+
+          <section class="apparatus-deck" aria-labelledby="stationsTitle">
+            <div class="zone-heading">
+              <div>
+                <p class="kicker">Drop path</p>
+                <h3 id="stationsTitle">Census Instruments</h3>
+              </div>
+              <button id="paradeButton" class="small-action" type="button" aria-describedby="censusHelp">
+                Census Run
+              </button>
+            </div>
+            <div class="onboarding-callout">
+              <strong>Manual pass:</strong> drop one person on one station to record one field.
+              A complete 5/5 slip enters the archive and changes the running average.
+            </div>
+            <p id="censusHelp" class="mechanics-note">
+              Census Run auto-processes a batch through all five stations, using the same records as manual play.
+            </p>
+            <p id="batchStatus" class="batch-status" aria-live="polite">
+              Manual mode: waiting for one person and one station.
+            </p>
+            <div id="beltLane" class="belt-lane" aria-hidden="true">
+              <span></span><span></span><span></span><span></span><span></span>
+            </div>
+            <div id="stationGrid" class="station-grid"></div>
+          </section>
+
+          <aside class="print-dock" aria-label="Machine output">
+            <section class="average-area" aria-labelledby="averageTitle">
+              <div class="zone-heading">
+                <div>
+                  <p class="kicker">Printed by arithmetic</p>
+                  <h3 id="averageTitle">Average Man</h3>
+                </div>
+                <span id="averageStamp" class="stamp">UNPRINTED</span>
+              </div>
+              <div class="average-stage">
+                <div id="averagePerson" class="average-person" aria-hidden="true">
+                  <svg viewBox="0 0 150 190" role="img">
+                    <line class="measure-line" x1="28" y1="28" x2="28" y2="164"></line>
+                    <line class="measure-line" x1="122" y1="28" x2="122" y2="164"></line>
+                    <circle class="avg-head" cx="75" cy="55" r="27"></circle>
+                    <path class="avg-body" d="M38 166c6-48 19-72 37-72s31 24 37 72z"></path>
+                    <path class="avg-coat" d="M56 168c4-34 10-52 19-52s15 18 19 52z"></path>
+                    <circle class="avg-ring" cx="75" cy="84" r="55"></circle>
+                  </svg>
+                </div>
+                <p id="averageLine" class="average-line">
+                  No one has completed the walk, so the average person is blank.
+                </p>
+                <ul id="averageList" class="stat-list"></ul>
+              </div>
+            </section>
+
+            <section class="dossier" aria-labelledby="dossierTitle">
+              <div class="zone-heading">
+                <div>
+                  <p class="kicker">Current piece</p>
+                  <h3 id="dossierTitle">Record Slip</h3>
+                </div>
+                <button id="resetButton" class="small-action danger-action" type="button">Reset</button>
+              </div>
+              <div id="dossierPanel" class="dossier-panel"></div>
+            </section>
+          </aside>
+        </div>
+
+        <div class="drawer-row">
+          <section class="archive-area" aria-labelledby="archiveTitle">
+            <div class="zone-heading">
+              <div>
+                <p class="kicker">Actual people counted</p>
+                <h3 id="archiveTitle">Town Archive</h3>
+              </div>
+              <button id="inspectButton" class="small-action" type="button" disabled>Inspect</button>
+            </div>
+            <div id="archiveStrip" class="archive-strip"></div>
+          </section>
+
+          <section class="convergence-panel" aria-labelledby="convergenceTitle">
+            <div class="zone-heading">
+              <div>
+                <p class="kicker">Repeated observations</p>
+                <h3 id="convergenceTitle">Running Average Convergence</h3>
+              </div>
+              <span id="convergenceN" class="sample-badge">n = 0</span>
+            </div>
+            <p id="convergenceCaption" class="hint">
+              Archive complete records to watch the average settle over sample size.
+            </p>
+            <div class="convergence-chart-wrap">
+              <svg
+                id="convergenceChart"
+                class="convergence-chart"
+                viewBox="0 0 440 190"
+                role="img"
+                aria-labelledby="convergenceChartTitle convergenceChartDesc"
+              >
+                <title id="convergenceChartTitle">Running average chart</title>
+                <desc id="convergenceChartDesc">
+                  Running average height and reading score after each archived person.
+                </desc>
+              </svg>
+            </div>
+            <div class="convergence-legend" aria-label="Convergence chart legend">
+              <span><i class="height-line" aria-hidden="true"></i>Height average</span>
+              <span><i class="reading-line" aria-hidden="true"></i>Reading average</span>
+            </div>
+          </section>
+        </div>
+
+        <section class="readout-board readout-wide" aria-labelledby="readoutsTitle">
+          <div class="zone-heading">
+            <div>
+              <p class="kicker">Patterns, not people</p>
+              <h3 id="readoutsTitle">Regularity Drawer</h3>
+            </div>
+            <p id="readoutMessage" class="hint">No completed records yet.</p>
+          </div>
+          <div id="readoutGrid" class="readout-grid"></div>
+        </section>
+
+        <section id="revealGate" class="reveal-gate hidden" aria-labelledby="revealGateTitle">
+          <div>
+            <p class="kicker">Unlocked</p>
+            <h2 id="revealGateTitle">Test the Printed Person</h2>
+            <p>The average looks stable. Now search the archive for a real match.</p>
+          </div>
+          <button id="revealButton" class="lever-action compact" type="button">
+            <span aria-hidden="true"></span>
+            Search
+          </button>
+        </section>
+
+        <section id="finalReveal" class="final-reveal hidden" aria-labelledby="finalTitle">
+          <div class="verdict">
+            <p class="kicker">Audit stamp</p>
+            <h2 id="finalTitle">No Single Townsperson</h2>
+            <p id="revealLine">
+              The average profile is useful as a pattern, but it is not a person walking around town.
+            </p>
+          </div>
+          <div>
+            <div id="matchBar" class="match-bar" aria-label="Match categories"></div>
+            <div id="matchSummary" class="match-summary" aria-live="polite"></div>
+          </div>
+        </section>
+
+        <section id="critique" class="critique hidden" aria-labelledby="critiqueTitle">
+          <div>
+            <p class="kicker">Point of the game</p>
+            <h2 id="critiqueTitle">The Average Is Made</h2>
+            <p>
+              Quetelet’s averages can reveal population regularities. The danger begins when the
+              average is treated as a real, normal, or ideal human type.
+            </p>
+          </div>
+          <div class="critique-actions">
+            <button id="runAgainButton" class="lever-action compact" type="button">
+              <span aria-hidden="true"></span>
+              New Day
+            </button>
+            <button id="topButton" class="small-action" type="button">Table</button>
+          </div>
+        </section>
+      </section>
+    </section>
+  </main>
+
+  <script src="script.js" defer></script>
+</body>
+</html>
